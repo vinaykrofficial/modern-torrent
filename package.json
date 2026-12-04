@@ -1,0 +1,68 @@
+{
+  "name": "modern-torrent",
+  "productName": "ModernTorrent",
+  "version": "1.0.0",
+  "description": "A modern, fast, ad-free BitTorrent client for Windows",
+  "main": "main.js",
+  "author": "ModernTorrent",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "package": "electron-builder --win",
+    "package:portable": "electron-builder --win portable --x64",
+    "package:installer": "electron-builder --win nsis --x64",
+    "package:dir": "electron-builder --win --dir"
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0",
+    "webtorrent": "^2.3.8"
+  },
+  "overrides": {
+    "uint8-util": "2.2.5"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^25.1.0"
+  },
+  "build": {
+    "appId": "com.modern-torrent.app",
+    "productName": "ModernTorrent",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "publisherName": "ModernTorrent"
+    },
+    "portable": {
+      "artifactName": "ModernTorrent-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ModernTorrent"
+    },
+    "protocols": [
+      {
+        "name": "Magnet URI",
+        "schemes": ["magnet"]
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ]
+  }
+}

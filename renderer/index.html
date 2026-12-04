@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModernTorrent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">MT</div>
+        <div class="brand-name">ModernTorrent</div>
+      </div>
+      <div class="nav-item active" data-section="torrents">
+        <span class="nav-icon">⬇</span>
+        <span class="nav-label">Torrents</span>
+      </div>
+      <div class="nav-item" data-section="files">
+        <span class="nav-icon">📁</span>
+        <span class="nav-label">Files</span>
+      </div>
+      <div class="nav-item" data-section="settings">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">Settings</span>
+      </div>
+      <div class="nav-footer">
+        <div class="nav-item" data-section="about">
+          <span class="nav-icon">ℹ</span>
+          <span class="nav-label">About</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="content">
+      <header class="toolbar">
+        <div class="toolbar-left">
+          <h1 class="page-title" id="page-title">Torrents</h1>
+          <p class="page-subtitle" id="page-subtitle">Manage your downloads</p>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" id="btn-add-torrent">
+            <span>+</span> Add Torrent
+          </button>
+          <button class="btn btn-ghost" id="btn-add-magnet" title="Add Magnet Link">
+            🧲 Magnet
+          </button>
+        </div>
+      </header>
+
+      <!-- Torrents section -->
+      <section id="section-torrents" class="section active">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="btn-add-bar" title="Add a torrent file or magnet link">＋ Add</button>
+          <span class="action-sep"></span>
+          <button class="btn btn-action" id="btn-start" disabled title="Start downloading the selected torrent">▶ Start</button>
+          <button class="btn btn-action" id="btn-stop" disabled title="Stop (pause) downloading the selected torrent">⏸ Stop</button>
+          <button class="btn btn-action" id="btn-resume" disabled title="Resume the selected torrent">⏵⏵ Resume</button>
+          <span class="action-sep"></span>
+          <button class="btn btn-danger" id="btn-delete" disabled title="Delete the selected torrent">🗑 Delete</button>
+          <span class="action-hint" id="action-hint">Select a torrent to enable actions</span>
+        </div>
+        <div class="table-wrap">
+          <table class="torrents-table">
+            <thead>
+              <tr>
+                <th class="col-name">Torrent</th>
+                <th class="col-size">Size</th>
+                <th class="col-progress">Progress</th>
+                <th class="col-status">Status</th>
+                <th class="col-speed">⬇ Speed</th>
+                <th class="col-speed">⬆ Speed</th>
+                <th class="col-peers">Peers</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="torrents-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Detail panel (qBittorrent-style tabs) -->
+        <div id="detail-panel" class="detail-panel hidden">
+          <div class="detail-header">
+            <h3 id="detail-title"></h3>
+            <div class="detail-tabs">
+              <button class="detail-tab active" data-tab="overview">Overview</button>
+              <button class="detail-tab" data-tab="files">Files</button>
+              <button class="detail-tab" data-tab="peers">Peers</button>
+              <button class="detail-tab" data-tab="trackers">Trackers</button>
+            </div>
+          </div>
+
+          <!-- Overview tab -->
+          <div class="detail-body" id="tab-overview">
+            <div class="speed-graph-wrap">
+              <canvas id="speed-graph" width="1200" height="220"></canvas>
+            </div>
+            <div class="info-grid" id="detail-info"></div>
+          </div>
+
+          <!-- Files tab -->
+          <div class="detail-body hidden" id="tab-files">
+            <div class="files-legend">
+              <span>File</span><span>Size</span><span>Progress</span>
+            </div>
+            <div id="detail-files-body"></div>
+          </div>
+
+          <!-- Peers tab -->
+          <div class="detail-body hidden" id="tab-peers">
+            <table class="peers-table">
+              <thead>
+                <tr>
+                  <th>Address</th>
+                  <th>Client</th>
+                  <th>Flags</th>
+                  <th>Progress</th>
+                  <th>⬇ Down</th>
+                  <th>⬆ Up</th>
+                  <th>Downloaded</th>
+                  <th>Uploaded</th>
+                </tr>
+              </thead>
+              <tbody id="peers-body"></tbody>
+            </table>
+            <p class="muted peers-empty hidden" id="peers-empty">No peers connected yet.</p>
+          </div>
+
+          <!-- Trackers tab -->
+          <div class="detail-body hidden" id="tab-trackers">
+            <table class="peers-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>URL</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="trackers-body"></tbody>
+            </table>
+            <p class="muted peers-empty hidden" id="trackers-empty">No trackers (metadata not fetched yet — DHT is used instead).</p>
+          </div>
+        </div>
+        <div id="empty-torrents" class="empty-state hidden">
+          <div class="empty-icon">📭</div>
+          <h3>No torrents yet</h3>
+          <p>Add a .torrent file or magnet link to get started.</p>
+          <div class="empty-actions">
+            <button class="btn btn-primary" id="btn-empty-add">Add Torrent</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Files section -->
+      <section id="section-files" class="section">
+        <div id="files-empty" class="empty-state">
+          <div class="empty-icon">🗂</div>
+          <h3>No torrent selected</h3>
+          <p>Select a torrent in the Torrents view to browse and choose its files.</p>
+          <div class="empty-actions">
+            <button class="btn btn-ghost" id="btn-files-goto-torrents">Go to Torrents</button>
+          </div>
+        </div>
+        <div id="files-detail" class="hidden">
+          <div class="card files-card">
+            <div class="files-header">
+              <h2 id="files-torrent-name"></h2>
+              <p class="muted" id="files-torrent-meta"></p>
+            </div>
+            <div class="files-legend">
+              <span>File</span><span>Size</span><span>Progress</span>
+            </div>
+            <div id="files-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings section -->
+      <section id="section-settings" class="section">
+        <div class="card settings-card">
+          <h2>Settings</h2>
+          <div class="setting-group">
+            <div class="setting-row">
+              <label>Downloads folder</label>
+              <div class="setting-control">
+                <input type="text" id="setting-downloads-dir" readonly class="setting-input" />
+                <button class="btn btn-sm" id="btn-choose-dir">Choose</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="setting-dht" /> Enable DHT
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="setting-autostart" /> Auto-start on launch
+              </label>
+            </div>
+            <div class="setting-row">
+              <label>Max connections</label>
+              <input type="number" id="setting-max-connections" class="setting-input" min="1" max="1000" />
+            </div>
+            <div class="setting-row">
+              <label>Max uploads</label>
+              <input type="number" id="setting-max-uploads" class="setting-input" min="1" max="500" />
+            </div>
+            <div class="setting-row">
+              <label>Seed ratio limit</label>
+              <input type="number" id="setting-seed-ratio" class="setting-input" step="0.1" min="0" max="100" />
+            </div>
+            <div class="setting-actions">
+              <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About section -->
+      <section id="section-about" class="section">
+        <div class="card about-card">
+          <div class="about-header">
+            <div class="brand-mark big">MT</div>
+            <div>
+              <h2>ModernTorrent</h2>
+              <div class="version">Version 1.0.0</div>
+            </div>
+          </div>
+          <p>A modern, fast, ad-free BitTorrent client for Windows. Built with Electron and WebTorrent.</p>
+          <h3>Features</h3>
+          <ul class="feature-list">
+            <li>Magnet links and .torrent file support</li>
+            <li>Selective file download</li>
+            <li>DHT, PEX, and tracker support</li>
+            <li>Pause, resume, and remove torrents</li>
+            <li>Modern Windows-native UI</li>
+          </ul>
+          <p class="muted">Inspired by qBittorrent's architecture — libtorrent-style DHT/PEX peer discovery exposed through a clean, modern interface.</p>
+        </div>
+      </section>
+      <!-- Session status bar -->
+      <footer class="status-bar">
+        <span class="status-item" id="stat-dht">DHT: —</span>
+        <span class="status-sep"></span>
+        <span class="status-item" id="stat-active">Active: 0</span>
+        <span class="status-sep"></span>
+        <span class="status-item down" id="stat-down">⬇ 0 B/s</span>
+        <span class="status-item down" id="stat-down-total">↓ 0 B</span>
+        <span class="status-sep"></span>
+        <span class="status-item up" id="stat-up">⬆ 0 B/s</span>
+        <span class="status-item up" id="stat-up-total">↑ 0 B</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Add torrent modal -->
+  <div class="modal-backdrop hidden" id="modal-add">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Torrent</h3>
+        <button class="modal-close" id="modal-add-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label>Magnet link or .torrent file path</label>
+          <textarea id="input-magnet" placeholder="magnet:?xt=urn:btih:..."></textarea>
+        </div>
+        <div class="input-group">
+          <label>Save to</label>
+          <div class="path-row">
+            <input type="text" id="input-save-path" readonly class="setting-input" />
+            <button class="btn btn-sm" id="btn-modal-choose-dir">Choose</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-add-cancel">Cancel</button>
+        <button class="btn btn-primary" id="modal-add-confirm">Add Torrent</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
