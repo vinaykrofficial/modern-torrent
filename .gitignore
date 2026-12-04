@@ -17,3 +17,8 @@ Thumbs.db
 
 # App runtime data (portable mode)
 ModernTorrentData/
+
+# Code signing private key — NEVER commit
+code-signing.pfx
+*.pfx
+*.pvk

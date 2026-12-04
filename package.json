@@ -1,10 +1,11 @@
 {
   "name": "modern-torrent",
   "productName": "ModernTorrent",
-  "version": "1.0.0",
-  "description": "A modern, fast, ad-free BitTorrent client for Windows",
+  "version": "1.0.1",
+  "description": "A modern, fast, ad-free BitTorrent client for Windows — https://github.com/vinaykrofficial/modern-torrent",
   "main": "main.js",
-  "author": "ModernTorrent",
+  "author": "vinay",
+  "homepage": "https://github.com/vinaykrofficial/modern-torrent",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -36,7 +37,13 @@
         }
       ],
       "icon": "assets/icon.png",
-      "publisherName": "ModernTorrent"
+      "publisherName": "vinay",
+      "legalTrademarks": "https://github.com/vinaykrofficial/modern-torrent",
+      "signAndEditExecutable": true,
+      "signtoolOptions": {
+        "certificateFile": "code-signing.pfx",
+        "signingHashAlgorithms": ["sha256"]
+      }
     },
     "portable": {
       "artifactName": "ModernTorrent-Portable-${version}.exe"
